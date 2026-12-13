@@ -518,6 +518,16 @@ td small {
 
 /* Code */
 
+.notes {
+  padding-left: 1.25rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.notes li {
+  margin-bottom: 0.4rem;
+}
+
 .code-block {
   position: relative;
   margin: 0.75rem 0 1.25rem;

@@ -40,7 +40,7 @@
           <p class="lede">
             Locotery inventories your AWS Organization, matches software versions
             against NVD and CISA KEV, flags risky configuration, and tracks tag
-            compliance for <code>backplane</code>, <code>dev</code>, <code>stg</code>
+            compliance for <code>controlplane</code>, <code>dev</code>, <code>stg</code>
             and <code>prod</code>. It uses read-only roles and stores no access keys.
           </p>
           <div class="hero-actions">
@@ -99,7 +99,7 @@
           <label>Stack
             <select name="stack">
               <option value="all">All stacks</option>
-              <option value="backplane">backplane</option>
+              <option value="controlplane">controlplane</option>
               <option value="dev">dev</option>
               <option value="stg">stg</option>
               <option value="prod">prod</option>
@@ -182,8 +182,8 @@
     <section id="architecture" class="section section-alt">
       <div class="container">
         <h2>Architecture</h2>
-        <div class="diagram" role="img" aria-label="Locotery in the backplane account assumes a read-only role in each stack account to collect inventory, then stores it in PostgreSQL.">
-          <div class="node">Locotery<small>backplane · ECS task role</small></div>
+        <div class="diagram" role="img" aria-label="Locotery in the controlplane account assumes a read-only role in each stack account to collect inventory, then stores it in PostgreSQL.">
+          <div class="node">Locotery<small>controlplane · ECS task role</small></div>
           <div class="arrow" aria-hidden="true">sts:AssumeRole</div>
           <div class="node-row">
             <div class="node">dev<small>InfraInventoryReadOnlyRole</small></div>
@@ -221,6 +221,31 @@ locotery start --worker      # queue worker (repeatable)
 locotery scheduler           # hourly inventory:sync at :15</code></pre>
       </div>
 
+      <h3>Docker</h3>
+      <p>
+        The image is published at
+        <a href="https://hub.docker.com/r/locotery/locotery">Docker Hub: locotery/locotery</a>.
+        The web server, queue worker and scheduler all use this one image.
+      </p>
+      <div class="code-block">
+        <button type="button" class="copy" data-copy>Copy</button>
+        <pre><code>docker pull locotery/locotery:latest
+
+docker run --rm -p 5150:5150 \
+  -e DATABASE_URL=postgres://user:pass@db:5432/locotery \
+  -e SESSION_SECRET="$(openssl rand -base64 64)" \
+  -e HOST=https://locotery.example.com \
+  -e ENTRA_TENANT_ID=... -e ENTRA_CLIENT_ID=... -e ENTRA_CLIENT_SECRET=... \
+  -e ENTRA_REDIRECT_URL=https://locotery.example.com/auth/entra/callback \
+  locotery/locotery</code></pre>
+      </div>
+      <ul class="notes">
+        <li><strong>Tags.</strong> <code>latest</code>, <code>X.Y.Z</code> and <code>X.Y</code> are stable releases only. <code>edge</code> follows every push to <code>main</code> and may break.</li>
+        <li><strong>Platform.</strong> <code>linux/arm64</code> only (Graviton, Apple silicon). On amd64, build locally with <code>docker build -t locotery .</code>.</li>
+        <li><strong>Commands.</strong> Append <code>start --worker</code> for a queue worker or <code>scheduler</code> for the hourly sync. Create the first admin with <code>task user:create ... role:admin</code>.</li>
+        <li><strong>Secrets.</strong> The image contains no secrets. Pass them as environment variables.</li>
+      </ul>
+
       <h3>Required environment</h3>
       <div class="table-wrap">
         <table>
@@ -236,7 +261,7 @@ locotery scheduler           # hourly inventory:sync at :15</code></pre>
       </div>
 
       <h3>Inventory role</h3>
-      <p>Each stack account needs a read-only role that Locotery can assume. The trust policy names the Locotery task role in <code>backplane</code>, and the role is <code>InfraInventoryReadOnlyRole</code> by default. Its permissions are the <code>Describe*</code>, <code>List*</code> and <code>Get*</code> actions the collectors call.</p>
+      <p>Each stack account needs a read-only role that Locotery can assume. The trust policy names the Locotery task role in <code>controlplane</code>, and the role is <code>InfraInventoryReadOnlyRole</code> by default. Its permissions are the <code>Describe*</code>, <code>List*</code> and <code>Get*</code> actions the collectors call.</p>
     </section>
   </main>
 
@@ -244,6 +269,7 @@ locotery scheduler           # hourly inventory:sync at :15</code></pre>
     <div class="container footer-inner">
       <span>Locotery · MIT licence</span>
       <a href="https://github.com/locotery/locotery">Source on GitHub</a>
+      <a href="https://hub.docker.com/r/locotery/locotery">Docker Hub</a>
     </div>
   </footer>
 </body>

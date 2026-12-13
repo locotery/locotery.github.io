@@ -7,9 +7,9 @@ const RESOURCES = [
   { name: "staging-app", stack: "stg", service: "ECS", region: "eu-west-1", tags: { Owner: "" } },
   { name: "bastion-01", stack: "dev", service: "EC2", region: "eu-central-1", tags: { Owner: "platform" } },
   { name: "dev-postgres", stack: "dev", service: "RDS", region: "eu-central-1", tags: { Owner: "", CostCentre: "eng-003" } },
-  { name: "build-runner", stack: "backplane", service: "EC2", region: "eu-central-1", tags: { Owner: "platform", CostCentre: "ops-001" } },
-  { name: "central-logs", stack: "backplane", service: "S3", region: "global", tags: { Owner: "platform", CostCentre: "ops-001" } },
-  { name: "vpn-gateway", stack: "backplane", service: "EC2", region: "eu-west-1", tags: { Owner: "" } },
+  { name: "build-runner", stack: "controlplane", service: "EC2", region: "eu-central-1", tags: { Owner: "platform", CostCentre: "ops-001" } },
+  { name: "central-logs", stack: "controlplane", service: "S3", region: "global", tags: { Owner: "platform", CostCentre: "ops-001" } },
+  { name: "vpn-gateway", stack: "controlplane", service: "EC2", region: "eu-west-1", tags: { Owner: "" } },
   { name: "alb-public", stack: "prod", service: "ALB", region: "eu-central-1", tags: { Owner: "web", CostCentre: "web-010" } },
 ];
 
