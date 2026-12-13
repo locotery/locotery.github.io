@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Locotery: AWS Organization inventory, security posture and CVE tracking for internal cloud teams.">
+  <meta name="color-scheme" content="light dark">
+  <title>Locotery</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/app.js" type="module" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <nav class="container nav" aria-label="Primary">
+      <a class="brand" href="#top" aria-label="Locotery home">
+        <span class="brand-mark" aria-hidden="true">L</span>
+        Locotery
+      </a>
+      <ul class="nav-links">
+        <li><a href="#inventory">Inventory</a></li>
+        <li><a href="#security">Security</a></li>
+        <li><a href="#architecture">Architecture</a></li>
+        <li><a href="#setup">Setup</a></li>
+      </ul>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour theme">
+        <span data-theme-label>Auto</span>
+      </button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section id="top" class="hero">
+      <div class="container hero-grid">
+        <div>
+          <p class="eyebrow">Internal cloud engineering portal</p>
+          <h1>See every AWS resource across every stack, in one place.</h1>
+          <p class="lede">
+            Locotery inventories your AWS Organization, matches software versions
+            against NVD and CISA KEV, flags risky configuration, and tracks tag
+            compliance for <code>backplane</code>, <code>dev</code>, <code>stg</code>
+            and <code>prod</code>. It uses read-only roles and stores no access keys.
+          </p>
+          <div class="hero-actions">
+            <a class="button" href="#inventory">Try the inventory demo</a>
+            <a class="button secondary" href="#setup">Set it up</a>
+          </div>
+        </div>
+        <figure class="hero-card" aria-label="Summary of sample findings">
+          <dl class="stat-grid">
+            <div><dt>Collectors</dt><dd>28 services</dd></div>
+            <div><dt>Stacks</dt><dd>4</dd></div>
+            <div><dt>Feeds</dt><dd>NVD · KEV</dd></div>
+            <div><dt>Sync</dt><dd>Hourly</dd></div>
+          </dl>
+          <p class="muted">Counts describe the product. Demo data below is fictional.</p>
+        </figure>
+      </div>
+    </section>
+
+    <section id="features" class="section container">
+      <h2>What it does</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>Infrastructure inventory</h3>
+          <p>EC2, ECS, RDS, ElastiCache, S3, ALB, CloudFront, IAM and more, collected with free <code>Describe*</code> and <code>List*</code> calls in each active region.</p>
+        </article>
+        <article class="card">
+          <h3>Vulnerability matching</h3>
+          <p>Database and cache engine versions and pinned container images are matched against NVD CVE ranges. Findings marked as exploited come from the CISA KEV catalog.</p>
+        </article>
+        <article class="card">
+          <h3>Posture rules</h3>
+          <p>Local checks over stored metadata: internet-open security groups, public RDS, unencrypted storage, public S3 buckets and pending maintenance.</p>
+        </article>
+        <article class="card">
+          <h3>Tag compliance</h3>
+          <p>Required tags are defined per organisation. Empty values count as missing, and resources can be filtered by stack or tag.</p>
+        </article>
+        <article class="card">
+          <h3>History and drift</h3>
+          <p>Unchanged resources cost nothing to re-check. Changes, restores and deletes are recorded as snapshots, so you can see what changed and when.</p>
+        </article>
+        <article class="card">
+          <h3>Sign-in and roles</h3>
+          <p>Microsoft Entra ID single sign-on with App Roles, or local passwords. Two roles: viewer and admin.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="inventory" class="section section-alt">
+      <div class="container">
+        <h2>Inventory demo</h2>
+        <p class="muted">Sample data. Filter by stack, type and search, or toggle tag compliance.</p>
+
+        <form class="toolbar" id="inventory-filters" role="search">
+          <label>Stack
+            <select name="stack">
+              <option value="all">All stacks</option>
+              <option value="backplane">backplane</option>
+              <option value="dev">dev</option>
+              <option value="stg">stg</option>
+              <option value="prod">prod</option>
+            </select>
+          </label>
+          <label>Service
+            <select name="service">
+              <option value="all">All services</option>
+            </select>
+          </label>
+          <label class="grow">Search
+            <input type="search" name="q" placeholder="Name, ARN fragment or tag value" autocomplete="off">
+          </label>
+          <label class="checkbox">
+            <input type="checkbox" name="missingTags">
+            Missing required tags only
+          </label>
+        </form>
+
+        <div class="stat-row" id="inventory-stats" aria-live="polite"></div>
+
+        <div class="table-wrap">
+          <table>
+            <caption class="visually-hidden">Sample resources matching the filters</caption>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Stack</th>
+                <th scope="col">Service</th>
+                <th scope="col">Region</th>
+                <th scope="col">Tags</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-rows"></tbody>
+          </table>
+        </div>
+        <p class="muted" id="inventory-empty" hidden>No resources match these filters.</p>
+      </div>
+    </section>
+
+    <section id="security" class="section container">
+      <h2>Security findings demo</h2>
+      <p class="muted">Sample findings, ranked the way the product ranks them: exploited first, then by CVSS.</p>
+
+      <div class="toolbar">
+        <label>Severity
+          <select id="severity-filter">
+            <option value="all">All</option>
+            <option value="critical">Critical</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </label>
+        <label class="checkbox">
+          <input type="checkbox" id="exploited-only">
+          Exploited only (CISA KEV)
+        </label>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <caption class="visually-hidden">Sample security findings</caption>
+          <thead>
+            <tr>
+              <th scope="col">Finding</th>
+              <th scope="col">Resource</th>
+              <th scope="col">Severity</th>
+              <th scope="col">CVSS</th>
+              <th scope="col">Exploited</th>
+              <th scope="col">Basis</th>
+            </tr>
+          </thead>
+          <tbody id="finding-rows"></tbody>
+        </table>
+      </div>
+      <p class="muted" id="finding-empty" hidden>No findings match these filters.</p>
+    </section>
+
+    <section id="architecture" class="section section-alt">
+      <div class="container">
+        <h2>Architecture</h2>
+        <div class="diagram" role="img" aria-label="Locotery in the backplane account assumes a read-only role in each stack account to collect inventory, then stores it in PostgreSQL.">
+          <div class="node">Locotery<small>backplane · ECS task role</small></div>
+          <div class="arrow" aria-hidden="true">sts:AssumeRole</div>
+          <div class="node-row">
+            <div class="node">dev<small>InfraInventoryReadOnlyRole</small></div>
+            <div class="node">stg<small>InfraInventoryReadOnlyRole</small></div>
+            <div class="node">prod<small>InfraInventoryReadOnlyRole</small></div>
+          </div>
+          <div class="arrow" aria-hidden="true">Describe* / List* / Get*</div>
+          <div class="node">PostgreSQL<small>inventory · findings · history</small></div>
+        </div>
+        <ul class="principles">
+          <li><strong>No static keys.</strong> Credentials come from the task role and short-lived STS sessions.</li>
+          <li><strong>Read-only.</strong> The inventory role has no write permissions.</li>
+          <li><strong>Failures are safe.</strong> A failed listing is never applied, so a timeout cannot delete real resources.</li>
+          <li><strong>Portable.</strong> SQLite for development, PostgreSQL in production, with the same schema.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="setup" class="section container">
+      <h2>Run it locally</h2>
+      <p>Clone the repository, migrate the database and create an admin account.</p>
+      <div class="code-block">
+        <button type="button" class="copy" data-copy>Copy</button>
+        <pre><code>cargo loco db migrate
+cargo loco task user:create email:you@example.com name:You password:'a-long-password' role:admin
+cargo loco start            # http://localhost:5150</code></pre>
+      </div>
+
+      <h3>Production</h3>
+      <p>Run the web server, one or more workers and one scheduler from the same image.</p>
+      <div class="code-block">
+        <button type="button" class="copy" data-copy>Copy</button>
+        <pre><code>locotery start               # web server
+locotery start --worker      # queue worker (repeatable)
+locotery scheduler           # hourly inventory:sync at :15</code></pre>
+      </div>
+
+      <h3>Required environment</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Variable</th><th scope="col">Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>DATABASE_URL</code></td><td>PostgreSQL; also backs the job queue</td></tr>
+            <tr><td><code>SESSION_SECRET</code></td><td>Signs session and CSRF cookies. Boot fails without it.</td></tr>
+            <tr><td><code>HOST</code></td><td>Public <code>https://</code> origin. Turns on Secure cookies.</td></tr>
+            <tr><td><code>ENTRA_TENANT_ID</code>, <code>ENTRA_CLIENT_ID</code>, <code>ENTRA_CLIENT_SECRET</code>, <code>ENTRA_REDIRECT_URL</code></td><td>Entra ID sign-in. On by default in production.</td></tr>
+            <tr><td><code>MAILER_HOST</code>, <code>MAILER_USER</code>, <code>MAILER_PASSWORD</code></td><td>SMTP for password reset</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Inventory role</h3>
+      <p>Each stack account needs a read-only role that Locotery can assume. The trust policy names the Locotery task role in <code>backplane</code>, and the role is <code>InfraInventoryReadOnlyRole</code> by default. Its permissions are the <code>Describe*</code>, <code>List*</code> and <code>Get*</code> actions the collectors call.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Locotery · MIT licence</span>
+      <a href="https://github.com/locotery/locotery">Source on GitHub</a>
+    </div>
+  </footer>
+</body>
+</html>
